@@ -325,13 +325,15 @@ export function createRenderer(canvas) {
   function drawPenalties(state) {
     const pen = state.penalties;
     if (!pen) return;
+    // The strip sits below the scoreboard (y 8–62), in the stands band above
+    // the pitch (y 108), so the scoreboard stays readable during the shootout.
     ctx.fillStyle = 'rgba(16, 10, 36, 0.55)';
-    ctx.fillRect(0, 0, FIELD.width, 96);
+    ctx.fillRect(0, 66, FIELD.width, 42);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = PALETTE.banner; ctx.font = `bold 30px ${FONT}`;
-    ctx.fillText('PENALTY SHOOTOUT', FIELD.width / 2, 40);
-    ctx.fillStyle = PALETTE.text; ctx.font = `20px ${FONT}`;
-    ctx.fillText(`SEN ${pen.homeMade} (${pen.homeTaken})  —  BUL ${pen.awayMade} (${pen.awayTaken})   ·   Round ${pen.round} of ${MATCH.penaltiesRounds}`, FIELD.width / 2, 74);
+    ctx.fillStyle = PALETTE.banner; ctx.font = `bold 24px ${FONT}`;
+    ctx.fillText('PENALTY SHOOTOUT', FIELD.width / 2, 80);
+    ctx.fillStyle = PALETTE.text; ctx.font = `16px ${FONT}`;
+    ctx.fillText(`SEN ${pen.homeMade} (${pen.homeTaken})  —  BUL ${pen.awayMade} (${pen.awayTaken})   ·   Round ${pen.round} of ${MATCH.penaltiesRounds}`, FIELD.width / 2, 100);
     if (pen.kick && pen.kick.team === 'home' && pen.kick.state === 'aim') {
       const cy = PITCH.y + PITCH.height / 2;
       const gx = PITCH.x + PITCH.width;

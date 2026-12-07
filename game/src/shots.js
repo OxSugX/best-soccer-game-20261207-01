@@ -74,22 +74,38 @@ function penaltyStep(world, counter) {
 export function stageShot(name, world) {
   world.reset();
   if (name !== 'play' && name !== 'goal' && name !== 'end') {
-    // The cover: the title over a fresh kick-off formation, clock on 01:00.
-    return { screen: SCREEN_TITLE };
+    // The cover: live kick-off play, not the title screen — the match has
+    // started, both teams in formation, the ball at the centre spot, 0–0
+    // and the clock on 01:00. The transient KICK-OFF! banner is cleared for
+    // the still (it would cover the ball); the title screen itself still
+    // shows when the game loads without ?shot.
+    world.startMatch();
+    world.state.banner = '';
+    world.state.bannerTimer = 0;
+    return { screen: SCREEN_PLAY };
   }
   if (name === 'play') {
     world.startMatch();
-    // Play until a pass travels, then freeze a few steps later so the frame
-    // catches the ball mid-flight, the receiver ringed, the stamina bar up.
+    // Play until a pass travels, then freeze almost at once so the frame
+    // catches the ball just released, the receiver ringed, the stamina bar up.
     const charge = { t: 0 };
     let afterPass = -1;
-    const minSteps = Math.floor(8 / STEP); // Let the kick-off settle first.
+    const minSteps = Math.floor(2 / STEP); // Let the kick-off settle first —
+    // and the 1.4 s KICK-OFF! banner fade out, so no ghost text crosses the frame.
+    // Only freeze on a pass played out of the goalmouths: a pass inside one
+    // leaves the frame a goalmouth scrum, every player stacked on the ball.
+    const clearOfGoal = () => {
+      const bx = world.state.ball.x;
+      return bx > PITCH.x + 300 && bx < PITCH.x + PITCH.width - 300;
+    };
     for (let i = 0; i < Math.floor(PLAY_SECONDS / STEP); i += 1) {
       const events = autopilotStep(world, charge);
-      if ((events & EVENT_PASS) && i > minSteps) afterPass = 0;
+      if ((events & EVENT_PASS) && i > minSteps && clearOfGoal()) afterPass = 0;
       if (afterPass >= 0) {
         afterPass += 1;
-        if (afterPass >= 8) break; // ~0.13 s after the pass: ball mid-flight.
+        if (afterPass >= 2) break; // ~0.03 s after the pass: ball just left
+        // the passer's foot, the receiver still en route — the frame catches
+        // the pass mid-flight before the players converge on the goalmouth.
       }
     }
     return { screen: SCREEN_PLAY };
