@@ -313,11 +313,14 @@ export function createWorld(random) {
   function startPenaltyKick() {
     const pen = state.penalties;
     const team = pen.turn;
-    const shooter = state.players.find((p) => p.team === team && p.role === 'FW');
-    const gk = state.players.find((p) => p.team !== team && p.role === 'GK');
     const cx = PITCH.x + PITCH.width / 2; const cy = PITCH.y + PITCH.height / 2;
     const spotX = team === 'home' ? cx - 190 : cx + 190;
     resetPositions(team);
+    // Look the taker and the keeper up AFTER the reset: resetPositions rebuilds
+    // state.players, so players found before it are discarded objects and the
+    // spot/line positions set on them never reach the pitch.
+    const shooter = state.players.find((p) => p.team === team && p.role === 'FW');
+    const gk = state.players.find((p) => p.team !== team && p.role === 'GK');
     shooter.x = spotX; shooter.y = cy;
     const goalX = team === 'home' ? PITCH.x + PITCH.width : PITCH.x;
     gk.x = goalX + (team === 'home' ? -26 : 26); gk.y = cy;
